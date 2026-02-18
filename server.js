@@ -1,48 +1,41 @@
 const express = require('express');
 const cors = require('cors');
-const bodyParser = require('body-parser');
+const path = require('path');
 
 const app = express();
-const PORT = 5000;
+// Railway provides the PORT environment variable automatically
+const PORT = process.env.PORT || 5000;
 
-// Middleware
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
 
-// In-memory database (Resets when server restarts)
 let posts = [
     {
         id: 1,
-        username: "Gemini",
-        content: "Welcome to the new social network! 🚀",
+        username: "System",
+        content: "Deployment successful! 🚀",
         timestamp: new Date().toLocaleString()
     }
 ];
 
-// GET: Fetch all posts
 app.get('/api/posts', (req, res) => {
     res.json(posts);
 });
 
-// POST: Create a new post
 app.post('/api/posts', (req, res) => {
     const { username, content } = req.body;
-    
-    if (!username || !content) {
-        return res.status(400).json({ error: "Username and content are required." });
-    }
+    if (!username || !content) return res.status(400).send("Missing data");
 
     const newPost = {
-        id: posts.length + 1,
+        id: Date.now(),
         username,
         content,
         timestamp: new Date().toLocaleString()
     };
-
-    posts.unshift(newPost); // Add new post to the top
+    posts.unshift(newPost);
     res.status(201).json(newPost);
 });
 
 app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+    console.log(`Server running on port ${PORT}`);
 });
